@@ -1,12 +1,13 @@
 <script>
   import Nav from "./Nav.svelte";
   import Bioformats2rawLayout from "./Bioformats2rawLayout/index.svelte";
+  import Collection from "./Collection/index.svelte";
   import JsonValidator from "./JsonValidator/index.svelte";
   import Title from "./Title.svelte"
   import Modal from "svelte-simple-modal";
   import SplashScreen from "./SplashScreen.svelte";
 
-  import { getZarrGroupAttrs } from "./utils";
+  import { getZarrGroupAttrs, getJson } from "./utils";
   import CheckMark from "./CheckMark.svelte";
 
   const searchParams = new URLSearchParams(window.location.search);
@@ -27,12 +28,22 @@
   if (source) {
     // load JSON to be validated...
     console.log("Loading JSON... " + source);
-    promise = getZarrGroupAttrs(source);
+    if (source.endsWith(".json")) {
+      promise = getJson(source);
+    } else {
+      promise = getZarrGroupAttrs(source);
+    }
   }
 
   function isBioFormats2Raw(data) {
     let omeAttrs = data?.attributes?.ome || data;
     return omeAttrs["bioformats2raw.layout"] === 3 && !omeAttrs.plate;
+  }
+
+  function isCollection(data) {
+    // data might be from zarr.json (with attributes at the top level)
+    let attrs = data?.attributes || data;
+    return attrs?.ome?.type === 'collection'
   }
 </script>
 
@@ -55,6 +66,8 @@
           <div>
             {#if isBioFormats2Raw(data)}
               <Bioformats2rawLayout rootAttrs={data} {source} />
+            {:else if isCollection(data)}
+              <Collection rootAttrs={data} {source} />
             {:else}
               <JsonValidator rootAttrs={data} {source} />
             {/if}

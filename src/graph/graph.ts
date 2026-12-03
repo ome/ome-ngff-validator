@@ -1,8 +1,8 @@
 import * as d3 from 'd3';
-import type { D3Node, ExtraEdgesFn, OmeArray, OmeNode, OmePath } from './types';
+import type { D3Node, ExtraEdgesFn, OmeArray, OmeNode, OmePath, NGFFGraphPage } from './types';
 import { NGFFLoader, UntrustedDomainError } from './loader';
 import type { NGFFResolver } from './resolver';
-import type { NGFFGraphPage } from './pages/graph';
+// import type { NGFFGraphPage } from './pages/graph';
 
 export class NGFFGraph {
   private page: NGFFGraphPage;

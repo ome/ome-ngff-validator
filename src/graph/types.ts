@@ -93,3 +93,9 @@ export type ExtraEdgesFn = (
   node: OmeNode | OmeArray,
   extraEdges: Array<{ sourceId: string; targetId: string }>
 ) => void;
+
+export type NGFFGraphPage = {
+  signalLoading: (loading: boolean) => void;
+  signalError: (err: unknown) => void;
+  signalNodeSelected: (node?: D3Node) => void;
+};
