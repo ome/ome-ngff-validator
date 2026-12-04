@@ -3,20 +3,21 @@
 
   export let node;
   export let graph;
+  export let selectedNodeId;
 
   let expanded = false;
 
   console.log("Node", node)
 
   async function loadChildren() {
-    console.log(`Loading children for node: ${node.omeNode.name}`);
-    // sleep a second to simulate loading delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
     if (!node.loaded) {
         await graph.loadNode(node);
     }
     return graph.getChildren(node);
+  }
+
+  function selectNode() {
+    graph.signalNodeSelected(node);
   }
 
   function hasChildren() {
@@ -35,24 +36,31 @@
 </script>
 
 <li>
-  {#if hasChildren()} 
-    <button on:click={() => expanded = !expanded} aria-expanded={expanded}></button>
-  {/if}
-    {node.omeNode.name || ('id' in node.omeNode ? node.omeNode.id : 'path' in node.omeNode ? node.omeNode.path.href : node.index)}
 
-    {#if expanded}
-      {#await promise}
-        <div>loading...</div>
-      {:then children}
-        <ul>
-          {#each children as child}
-            <svelte:self node={child} {graph} />
-          {/each}
-        </ul>
-      {:catch error}
-        <div>Error: {error.message}</div>
-      {/await}
+  <!-- if node.selected, add selected class to div -->
+  <div class:selected={node.id === selectedNodeId}>
+    {#if hasChildren()} 
+      <button class="expand-button" on:click={() => expanded = !expanded} aria-expanded={expanded}></button>
     {/if}
+
+    <button on:click={selectNode}>
+      {node.omeNode.name || ('id' in node.omeNode ? node.omeNode.id : 'path' in node.omeNode ? node.omeNode.path.href : node.index)}
+    </button>
+  </div>
+
+  {#if expanded}
+    {#await promise}
+      <div>loading...</div>
+    {:then children}
+      <ul>
+        {#each children as child}
+          <svelte:self node={child} {graph} {selectedNodeId} />
+        {/each}
+      </ul>
+    {:catch error}
+      <div>Error: {error.message}</div>
+    {/await}
+  {/if}
 </li>
 
 <style>
@@ -61,7 +69,7 @@
     padding-left: 1em;
   }
 
-  button::after {
+  .expand-button::after {
     content: "▼ ";
     margin-right: 3px;
     transition: transform .2s;
@@ -70,5 +78,8 @@
   }
   button[aria-expanded="true"]::after {
     transform: rotate(0deg);
+  }
+  div.selected {
+    background-color: #b3d4fc;
   }
 </style>

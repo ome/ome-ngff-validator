@@ -6,19 +6,17 @@
   export let rootAttrs;
   export let source;
 
-  const loading = false;
+  let selectedNodeId = null;
 
   let signaller = {
     signalLoading: (loading) => {
       console.log(`Loading: ${loading}`);
-      loading = loading;
-      console.log(`Updated loading state: ${loading}`);
     },
     signalError: (err) => {
       console.error(err);
     },
     signalNodeSelected: (node) => {
-      console.log(node);
+      selectedNodeId = node.id;
     },
   };
 
@@ -37,15 +35,10 @@
 </script>
 
 <div class="collection-node">
-  <p>This is a collection node for {source}</p>
-
-  <p>Loading: {loading}</p>
-
   {#await promise}
     <div>loading...</div>
   {:then data}
-    <div>Loaded!!</div>
-    <Node node={topNode()} {graph} />
+    <Node node={topNode()} {graph} {selectedNodeId} />
   {:catch error}
     <div>Error: {error.message}</div>
   {/await}
