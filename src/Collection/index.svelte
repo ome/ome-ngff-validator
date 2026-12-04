@@ -3,6 +3,7 @@
   import { NGFFGraph } from "../graph/graph";
 
   import Node from "./Node.svelte";
+  import SelectedNode from "./SelectedNode.svelte";
   export let rootAttrs;
   export let source;
 
@@ -46,6 +47,10 @@
     <div>Error: {error.message}</div>
   {/await}
 </article>
+
+{#if selectedNodeId}
+  <SelectedNode {selectedNodeId} {graph} {resolver} />
+{/if}
 
 <style>
   ul {

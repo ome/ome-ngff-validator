@@ -53,7 +53,7 @@
       <button class="expand-button" on:click={toggleExpanded} aria-expanded={expanded}></button>
     {/if}
 
-    <button on:click={selectNode}>
+    <button class="select-button" on:click={selectNode}>
       {node.omeNode.name || ('id' in node.omeNode ? node.omeNode.id : 'path' in node.omeNode ? node.omeNode.path.href : node.index)}
     </button>
   </div>
@@ -84,6 +84,14 @@
     margin: 2px;
     padding: 2px;
     border-radius: 3px;
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+  }
+
+  .select-button {
+    flex: 1 1 auto;
+    text-align: left;
   }
   .expand-button::after {
     content: "▼ ";
