@@ -5,19 +5,29 @@
   export let graph;
   export let selectedNodeId;
 
-  let expanded = false;
-
+  let expanded = !node.collapsed;
   console.log("Node", node)
 
   async function loadChildren() {
     if (!node.loaded) {
         await graph.loadNode(node);
     }
-    return graph.getChildren(node);
+    // When loaded, we want nodes to start off collapsed
+    return graph.getChildren(node).map(child => 
+    { 
+      child.collapsed = true;
+      return child;
+    });
   }
 
   function selectNode() {
     graph.signalNodeSelected(node);
+  }
+
+  function toggleExpanded() {
+    expanded = !expanded;
+    // save state to the node
+    node.collapsed = !expanded;
   }
 
   function hasChildren() {
@@ -38,9 +48,9 @@
 <li>
 
   <!-- if node.selected, add selected class to div -->
-  <div class:selected={node.id === selectedNodeId}>
+  <div class="node"class:selected={node.id === selectedNodeId}>
     {#if hasChildren()} 
-      <button class="expand-button" on:click={() => expanded = !expanded} aria-expanded={expanded}></button>
+      <button class="expand-button" on:click={toggleExpanded} aria-expanded={expanded}></button>
     {/if}
 
     <button on:click={selectNode}>
@@ -69,6 +79,12 @@
     padding-left: 1em;
   }
 
+  .node {
+    text-align: left;
+    margin: 2px;
+    padding: 2px;
+    border-radius: 3px;
+  }
   .expand-button::after {
     content: "▼ ";
     margin-right: 3px;

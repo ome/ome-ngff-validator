@@ -28,18 +28,27 @@
     if (!hierarchy) {
       return [];
     }
+    selectedNodeId = hierarchy.descendants()[0].data.id;
     return hierarchy.descendants()[0].data;
   }
 
   const promise = graph.loadRoot();
 </script>
 
-<div class="collection-node">
+<article>
   {#await promise}
     <div>loading...</div>
   {:then data}
-    <Node node={topNode()} {graph} {selectedNodeId} />
+    <ul>
+      <Node node={topNode()} {graph} {selectedNodeId} />
+    </ul>
   {:catch error}
     <div>Error: {error.message}</div>
   {/await}
-</div>
+</article>
+
+<style>
+  ul {
+    list-style-type: none;
+  }
+</style>
