@@ -1,17 +1,55 @@
-import { AwsClient } from "aws4fetch";
+import { S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { writable } from "svelte/store";
 
 // Opt-in persistence: sessionStorage is per-tab, but readable by any script on the page.
 const KEY = "ngff-validator-s3-creds";
 
-/** @type {{ aws: AwsClient, origin: string } | null} */
+/** @type {{ s3: S3Client, region: string, origin: string, credentials: object } | null} */
 let creds = null;
 try {
   const saved = JSON.parse(sessionStorage.getItem(KEY));
-// This avoids multiple retries, which caused 500 errors in the HF samples
-// It may be too strict. 
-  if (saved) creds = { aws: new AwsClient({ ...saved, retries: 0 }), origin: saved.origin };
+  if (saved) creds = {
+    s3: makeS3Client(saved),
+    region: saved.region,
+    origin: saved.origin,
+    credentials: saved,
+  };
 } catch {}
+
+function makeS3Client(c) {
+  const hostname = c.origin ? new URL(c.origin).hostname : "";
+  const isAws = /\.amazonaws\.com(?:\.cn)?$/.test(hostname);
+  return new S3Client({
+    region: c.region || "us-east-1",
+    credentials: {
+      accessKeyId: c.accessKeyId,
+      secretAccessKey: c.secretAccessKey,
+    },
+    ...(isAws ? {} : c.origin ? {
+      endpoint: c.origin,
+      forcePathStyle: true,
+    } : {}),
+  });
+}
+
+function s3Location(url) {
+  const parsed = new URL(url);
+  const virtualHosted = parsed.hostname.match(/^(.+)\.s3(?:[.-][^.]+)?\.amazonaws\.com$/);
+  if (virtualHosted) {
+    return {
+      Bucket: decodeURIComponent(virtualHosted[1]),
+      Key: decodeURIComponent(parsed.pathname.replace(/^\/+/, "")),
+    };
+  }
+
+  const [bucket, ...keyParts] = parsed.pathname.replace(/^\/+/, "").split("/");
+  return {
+    Bucket: decodeURIComponent(bucket),
+    Key: decodeURIComponent(keyParts.join("/")),
+  };
+}
 
 export const hasCredentials = () => creds !== null;
 
@@ -33,7 +71,17 @@ export async function signedFetch(input, init) {
   // Never cache signed responses: otherwise private content outlives the keys.
   let signed;
   try {
-    signed = await creds.aws.fetch(request, { cache: "no-store" });
+    if (request.method !== "GET") {
+      throw new Error(`Unsupported signed method: ${request.method}`);
+    }
+    const { Bucket, Key } = s3Location(request.url);
+    const command = new GetObjectCommand({
+      Bucket,
+      Key,
+      Range: request.headers.get("range") || undefined,
+    });
+    const signedUrl = await getSignedUrl(creds.s3, command, { expiresIn: 900 });
+    signed = await fetch(signedUrl, { cache: "no-store" });
   } catch {
     throw new KeysError(
       `Your saved keys for ${creds.origin} were rejected, or the store doesn't allow signed requests (CORS).`
@@ -45,7 +93,12 @@ export async function signedFetch(input, init) {
 }
 
 export function setCredentials(c, remember) {
-  creds = { aws: new AwsClient({ ...c, retries: 0 }), origin: c.origin ?? null };
+  creds = {
+    s3: makeS3Client(c),
+    region: c.region,
+    origin: c.origin ?? null,
+    credentials: c,
+  };
   try {
     if (remember) sessionStorage.setItem(KEY, JSON.stringify(c));
     else sessionStorage.removeItem(KEY);
@@ -66,6 +119,8 @@ export function setCredentialOrigin(origin) {
   // set the origin now.
   if (!creds || creds.origin) return;
   creds.origin = origin;
+  creds.credentials = { ...creds.credentials, origin };
+  creds.s3 = makeS3Client(creds.credentials);
   credStatus.update((s) => s && { ...s, origin });
   try {
     const saved = sessionStorage.getItem(KEY);
