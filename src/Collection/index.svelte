@@ -16,6 +16,7 @@
       console.error(err);
     },
     signalNodeSelected: (node) => {
+      console.log("NODE SELECTED", node);
       selectedNodeId = node.id;
     },
   };

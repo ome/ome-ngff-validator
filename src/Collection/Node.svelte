@@ -20,7 +20,11 @@
     });
   }
 
-  function selectNode() {
+  async function selectNode() {
+    if (node.omeNode.type === 'array') {
+      // for arrays, selecting the node also loads it (before selecting)
+      await graph.loadNode(node);
+    }
     graph.signalNodeSelected(node);
   }
 

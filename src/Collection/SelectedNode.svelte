@@ -7,9 +7,9 @@
 
     // we want new node to be retrieved from the graph when selectedNodeId changes
     $: node = graph.getNode(selectedNodeId);
-    console.log("SELECTED NODE", node);
 
     $: fullUrl = resolver.resolveNode(node, true);
+    $: arr = node.omeNode.type === 'array' ? node.omeNode.arr : undefined;
 
 </script>
 
@@ -27,6 +27,12 @@
       <strong>Path</strong>: {node.omeNode.path.href} (type: {node.omeNode.path.type})<br>
     {:else}
       <strong>Node in-line in file</strong>: <a href={fullUrl}>{fullUrl}</a><br>
+    {/if}
+
+    {#if arr}
+      <strong>Data Type</strong>: {arr.data_type}<br>
+      <strong>Shape</strong>: {arr.shape.join(', ')}<br>
+      <strong>Dimensions</strong>: {arr.dimension_names.join(', ')}<br>
     {/if}
 
 </article>
