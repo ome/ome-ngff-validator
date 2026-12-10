@@ -14,7 +14,9 @@
     "vite": "^2.9.9"
   },
   "dependencies": {
+    "@fractal-analytics-platform/ngff-rfc8-viewer": "^0.0.3-a0",
     "ajv": "^8.11.0",
+    "d3": "^7.9.2",
     "ndarray": "^1.0.19",
     "ome-zarr.js": "^0.0.21",
     "svelte-icons-pack": "^1.4.6",
