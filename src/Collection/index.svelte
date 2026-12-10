@@ -1,6 +1,5 @@
 <script>
-  import { NGFFResolver } from "../graph/resolver";
-  import { NGFFGraph } from "../graph/graph";
+  import { NGFFGraph, NGFFResolver } from "@fractal-analytics-platform/ngff-rfc8-viewer";
 
   import Node from "./Node.svelte";
   import SelectedNode from "./SelectedNode.svelte";
@@ -22,7 +21,7 @@
   };
 
   const resolver = new NGFFResolver(source);
-  const graph = new NGFFGraph(signaller, resolver);
+  const graph = new NGFFGraph(signaller, resolver, 0);
 
   function topNode() {
     const hierarchy = graph.getHierarchy();
