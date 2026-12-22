@@ -12,8 +12,8 @@
   let viewers = viewers_json.viewers.map((viewer_data) => {
       let href = viewer_data.href;
       if (href) {
-        // fiji-links decodes p= once and then needs a valid URI, so encode twice
-        const url = viewer_data.name == "Fiji" ? encodeURI(source).replaceAll("%", "%25") : source;
+        // fiji-links decodes p= once and then needs a valid URI, so encode twice (keeping existing %XX escapes)
+        const url = viewer_data.name == "Fiji" ? encodeURI(source).replaceAll("%25", "%").replaceAll("%", "%25") : source;
         if (href.includes("{URL}")) {
           href = href.replace("{URL}", url);
         } else {
