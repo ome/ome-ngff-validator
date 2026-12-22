@@ -1,9 +1,19 @@
+<script>
+  // Percent-encode the path, e.g. S3 reads a literal "+" as a space.
+  // Existing %XX escapes are kept, so encoded URLs are not encoded twice.
+  function encodeSource({ formData }) {
+    const url = new URL(formData.get("source").replaceAll("#", "%23"));
+    url.pathname = url.pathname.replace(/%(?![\da-f]{2})|[^\w/%]/gi, encodeURIComponent);
+    formData.set("source", url.href);
+  }
+</script>
+
 <article>
   <h1>OME-NGFF Validator</h1>
 
   <h3>Validate your data</h3>
   <p>Paste the URL of an OME-Zarr file to validate it:</p>
-  <form method="get">
+  <form method="get" on:formdata={encodeSource}>
     <input
       type="url"
       name="source"

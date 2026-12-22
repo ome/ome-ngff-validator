@@ -17,7 +17,7 @@
   const url = window.location.origin + window.location.pathname;
 </script>
 
-<a title="{path}: Open Image" href="{url}?source={source + "/" + path}/">
+<a title="{path}: Open Image" href="{url}?source={encodeURIComponent(source + "/" + path + "/")}">
 {#await promise}
   <span>{path}.</span>
 {:then errs}

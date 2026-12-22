@@ -146,7 +146,7 @@
               <div class="ms-title">
                 <a
                   title="Open multiscales image"
-                  href="{url}?source={source}/{path}/"
+                  href="{url}?source={encodeURIComponent(source + "/" + path + "/")}"
                   >{path}</a></div>
               {#each multiscales as ms}
                 <div>
