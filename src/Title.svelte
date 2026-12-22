@@ -13,6 +13,12 @@
   if ("well" in zattrs) {
     title = dirs[dirs.length - 2] + "/" + dirs[dirs.length - 1];
   }
+
+  try {
+    title = decodeURIComponent(title);
+  } catch {
+    // not valid percent-encoding: show as is
+  }
 </script>
 
 <h1>{obj}: {title}</h1>

@@ -128,7 +128,7 @@
             <li class="image">
               <div>
               /{image.path}
-              <a title="Open Image" href="{url}?source={source}/{image.path}/"
+              <a title="Open Image" href="{url}?source={encodeURIComponent(source + "/" + image.path + "/")}"
                 >{image.name}</a
               >
 
@@ -139,7 +139,7 @@
               </div>
               </div>
               <div class="thumbnail_wrapper">
-                <a title="Open Image in Validator" href="{url}?source={source}/{image.path}/">
+                <a title="Open Image in Validator" href="{url}?source={encodeURIComponent(source + "/" + image.path + "/")}">
                 <Thumbnail source={`${source}/${image.path}`} targetSize=100 maxCssSize=100 />
                 </a>
               </div>

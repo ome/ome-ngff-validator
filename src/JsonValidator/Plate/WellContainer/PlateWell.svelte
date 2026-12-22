@@ -52,7 +52,7 @@
   <td>...</td>
 {:then errors}
   <td class={errors.length === 0 ? "valid" : "invalid"}>
-    <a title="{path}: Open Well" href="{url}?source={source + "/" + path}/">
+    <a title="{path}: Open Well" href="{url}?source={encodeURIComponent(source + "/" + path + "/")}">
       {#await imagePromise}
         {#if wellToValidate == "all"}
           <span title="Loading Well index: {loadingIndex}" style="color:rgba(0,0,0,0.2)">{loadingIndex}</span>

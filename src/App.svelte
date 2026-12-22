@@ -21,6 +21,9 @@
       source = source.replace(/\/(\.zattrs|zarr\.json)$/, "");
       redirected = true;
     }
+    // searchParams.get() already turned any raw "+" into a space, so a "+" still here
+    // was "%2B", a real plus. Encode it again, since S3 reads a literal "+" as a space.
+    source = source.replaceAll("+", "%2B");
   }
 
   let promise;
@@ -62,6 +65,12 @@
         {:catch error}
           <CheckMark valid={false}/>
           <p class="error">{error.message}</p>
+          {#if window.location.search.includes("+")}
+            <p class="note">
+              The "+" in this link was read as a space. If it is part of the file name,
+              write it as %2B or paste the URL on the <a href="./">home page</a>.
+            </p>
+          {/if}
         {/await}
       {:else}
         <SplashScreen />
